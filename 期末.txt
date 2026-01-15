@@ -1,0 +1,74 @@
+package com.example.bmicalculator
+
+import android.os.Bundle
+import android.text.InputType
+import android.widget.*
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // 建立一個垂直排列的 LinearLayout
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(32, 32, 32, 32)
+        }
+
+        // 身高輸入框
+        val edtHeight = EditText(this).apply {
+            hint = "請輸入身高 (公分)"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+        }
+
+        // 體重輸入框
+        val edtWeight = EditText(this).apply {
+            hint = "請輸入體重 (公斤)"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+        }
+
+        // 計算按鈕
+        val btnCalculate = Button(this).apply {
+            text = "計算 BMI"
+        }
+
+        // 顯示結果的文字框
+        val txtResult = TextView(this).apply {
+            text = "結果會顯示在這裡"
+            textSize = 18f
+            setPadding(0, 20, 0, 0)
+        }
+
+        // 把元件加到版面
+        layout.addView(edtHeight)
+        layout.addView(edtWeight)
+        layout.addView(btnCalculate)
+        layout.addView(txtResult)
+
+        // 設定版面為主要畫面
+        setContentView(layout)
+
+        // 按鈕事件
+        btnCalculate.setOnClickListener {
+            val heightStr = edtHeight.text.toString()
+            val weightStr = edtWeight.text.toString()
+
+            if (heightStr.isNotEmpty() && weightStr.isNotEmpty()) {
+                val height = heightStr.toDouble() / 100
+                val weight = weightStr.toDouble()
+                val bmi = weight / (height * height)
+
+                val status = when {
+                    bmi < 18.5 -> "過輕"
+                    bmi < 24 -> "正常"
+                    bmi < 27 -> "過重"
+                    else -> "肥胖"
+                }
+
+                txtResult.text = "BMI = %.2f\n狀態：%s".format(bmi, status)
+            } else {
+                txtResult.text = "請輸入完整的身高與體重"
+            }
+        }
+    }
+}
